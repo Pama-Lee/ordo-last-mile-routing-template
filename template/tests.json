@@ -1,0 +1,191 @@
+[
+  {
+    "id": "tc-001",
+    "name": "i18n:template.last-mile-routing.test.cold-chain-expedited",
+    "description": "i18n:template.last-mile-routing.test.cold-chain-expedited-desc",
+    "input": {
+      "distance_km": 18,
+      "delivery_window_minutes": 120,
+      "cold_chain_required": true,
+      "hazmat": false,
+      "traffic_level": "medium",
+      "driver_shift_remaining_minutes": 210,
+      "vehicle_capacity_utilization": 0.42,
+      "zone_type": "urban",
+      "priority_tier": "normal"
+    },
+    "expect": {
+      "code": "ROUTE_ASSIGNED",
+      "output": {
+        "route_profile": "cold_chain_expedited",
+        "vehicle_type": "reefer_van"
+      }
+    },
+    "tags": ["cold-chain", "expedite"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  },
+  {
+    "id": "tc-002",
+    "name": "i18n:template.last-mile-routing.test.urban-expedited",
+    "description": "i18n:template.last-mile-routing.test.urban-expedited-desc",
+    "input": {
+      "distance_km": 7,
+      "delivery_window_minutes": 60,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "high",
+      "driver_shift_remaining_minutes": 160,
+      "vehicle_capacity_utilization": 0.51,
+      "zone_type": "urban",
+      "priority_tier": "urgent"
+    },
+    "expect": {
+      "code": "ROUTE_ASSIGNED",
+      "output": {
+        "route_profile": "urban_expedited",
+        "vehicle_type": "motorbike"
+      }
+    },
+    "tags": ["urban", "urgent"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  },
+  {
+    "id": "tc-003",
+    "name": "i18n:template.last-mile-routing.test.long-haul",
+    "description": "i18n:template.last-mile-routing.test.long-haul-desc",
+    "input": {
+      "distance_km": 95,
+      "delivery_window_minutes": 360,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "low",
+      "driver_shift_remaining_minutes": 260,
+      "vehicle_capacity_utilization": 0.64,
+      "zone_type": "suburban",
+      "priority_tier": "normal"
+    },
+    "expect": {
+      "code": "ROUTE_ASSIGNED",
+      "output": {
+        "route_profile": "long_haul",
+        "vehicle_type": "linehaul_van"
+      }
+    },
+    "tags": ["long-haul"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  },
+  {
+    "id": "tc-004",
+    "name": "i18n:template.last-mile-routing.test.manual-review-hazmat",
+    "description": "i18n:template.last-mile-routing.test.manual-review-hazmat-desc",
+    "input": {
+      "distance_km": 20,
+      "delivery_window_minutes": 240,
+      "cold_chain_required": false,
+      "hazmat": true,
+      "traffic_level": "medium",
+      "driver_shift_remaining_minutes": 180,
+      "vehicle_capacity_utilization": 0.40,
+      "zone_type": "urban",
+      "priority_tier": "normal"
+    },
+    "expect": {
+      "code": "REVIEW_REQUIRED",
+      "output": {
+        "route_profile": "manual_review",
+        "requires_manual_review": true
+      }
+    },
+    "tags": ["manual-review", "hazmat"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  },
+  {
+    "id": "tc-005",
+    "name": "i18n:template.last-mile-routing.test.manual-review-capacity",
+    "description": "i18n:template.last-mile-routing.test.manual-review-capacity-desc",
+    "input": {
+      "distance_km": 15,
+      "delivery_window_minutes": 180,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "medium",
+      "driver_shift_remaining_minutes": 180,
+      "vehicle_capacity_utilization": 0.95,
+      "zone_type": "urban",
+      "priority_tier": "normal"
+    },
+    "expect": {
+      "code": "REVIEW_REQUIRED",
+      "output": {
+        "route_profile": "manual_review",
+        "requires_manual_review": true
+      }
+    },
+    "tags": ["manual-review", "capacity"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  },
+  {
+    "id": "tc-006",
+    "name": "i18n:template.last-mile-routing.test.manual-review-shift",
+    "description": "i18n:template.last-mile-routing.test.manual-review-shift-desc",
+    "input": {
+      "distance_km": 14,
+      "delivery_window_minutes": 100,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "low",
+      "driver_shift_remaining_minutes": 30,
+      "vehicle_capacity_utilization": 0.30,
+      "zone_type": "urban",
+      "priority_tier": "normal"
+    },
+    "expect": {
+      "code": "REVIEW_REQUIRED",
+      "output": {
+        "route_profile": "manual_review",
+        "requires_manual_review": true
+      }
+    },
+    "tags": ["manual-review", "driver-shift"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  },
+  {
+    "id": "tc-007",
+    "name": "i18n:template.last-mile-routing.test.standard-route",
+    "description": "i18n:template.last-mile-routing.test.standard-route-desc",
+    "input": {
+      "distance_km": 28,
+      "delivery_window_minutes": 240,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "medium",
+      "driver_shift_remaining_minutes": 240,
+      "vehicle_capacity_utilization": 0.44,
+      "zone_type": "suburban",
+      "priority_tier": "normal"
+    },
+    "expect": {
+      "code": "ROUTE_ASSIGNED",
+      "output": {
+        "route_profile": "standard_route",
+        "vehicle_type": "cargo_van"
+      }
+    },
+    "tags": ["standard"],
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z",
+    "created_by": "template"
+  }
+]

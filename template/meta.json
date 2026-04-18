@@ -1,0 +1,17 @@
+{
+  "id": "last-mile-routing",
+  "name": "i18n:template.last-mile-routing.name",
+  "description": "i18n:template.last-mile-routing.description",
+  "tags": [
+    "i18n:template.tag.logistics",
+    "i18n:template.tag.routing",
+    "i18n:template.tag.operations"
+  ],
+  "icon": "truck",
+  "difficulty": "intermediate",
+  "features": [
+    "i18n:template.last-mile-routing.feature.capacity",
+    "i18n:template.last-mile-routing.feature.cold-chain",
+    "i18n:template.last-mile-routing.feature.manual-review"
+  ]
+}

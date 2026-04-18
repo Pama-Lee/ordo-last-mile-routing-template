@@ -1,0 +1,122 @@
+{
+  "config": {
+    "name": "last_mile_routing",
+    "version": "1.0.0",
+    "description": "i18n:template.last-mile-routing.description",
+    "entry_step": "review_gate"
+  },
+  "steps": {
+    "review_gate": {
+      "id": "review_gate",
+      "name": "i18n:template.last-mile-routing.step.review-gate",
+      "type": "decision",
+      "branches": [
+        {
+          "condition": "hazmat == true || vehicle_capacity_utilization >= 0.92 || driver_shift_remaining_minutes < 45",
+          "next_step": "terminal_manual_review"
+        }
+      ],
+      "default_next": "route_classification"
+    },
+    "route_classification": {
+      "id": "route_classification",
+      "name": "i18n:template.last-mile-routing.step.route-classification",
+      "type": "decision",
+      "branches": [
+        {
+          "condition": "cold_chain_required == true && delivery_window_minutes <= 180",
+          "next_step": "terminal_cold_chain_expedited"
+        },
+        {
+          "condition": "zone_type == \"urban\" && traffic_level == \"high\" && priority_tier == \"urgent\"",
+          "next_step": "terminal_urban_expedited"
+        },
+        {
+          "condition": "distance_km >= 80 || zone_type == \"rural\"",
+          "next_step": "terminal_long_haul"
+        }
+      ],
+      "default_next": "terminal_standard_route"
+    },
+    "terminal_cold_chain_expedited": {
+      "id": "terminal_cold_chain_expedited",
+      "name": "i18n:template.last-mile-routing.step.terminal-cold-chain-expedited",
+      "type": "terminal",
+      "result": {
+        "code": "ROUTE_ASSIGNED",
+        "message": "i18n:template.last-mile-routing.msg.cold-chain-expedited",
+        "output": [
+          ["route_profile", {"Literal": "cold_chain_expedited"}],
+          ["vehicle_type", {"Literal": "reefer_van"}],
+          ["dispatch_priority", {"Literal": "critical"}],
+          ["eta_sla_bucket", {"Literal": "under_3h"}],
+          ["requires_manual_review", {"Literal": false}]
+        ]
+      }
+    },
+    "terminal_urban_expedited": {
+      "id": "terminal_urban_expedited",
+      "name": "i18n:template.last-mile-routing.step.terminal-urban-expedited",
+      "type": "terminal",
+      "result": {
+        "code": "ROUTE_ASSIGNED",
+        "message": "i18n:template.last-mile-routing.msg.urban-expedited",
+        "output": [
+          ["route_profile", {"Literal": "urban_expedited"}],
+          ["vehicle_type", {"Literal": "motorbike"}],
+          ["dispatch_priority", {"Literal": "high"}],
+          ["eta_sla_bucket", {"Literal": "under_2h"}],
+          ["requires_manual_review", {"Literal": false}]
+        ]
+      }
+    },
+    "terminal_long_haul": {
+      "id": "terminal_long_haul",
+      "name": "i18n:template.last-mile-routing.step.terminal-long-haul",
+      "type": "terminal",
+      "result": {
+        "code": "ROUTE_ASSIGNED",
+        "message": "i18n:template.last-mile-routing.msg.long-haul",
+        "output": [
+          ["route_profile", {"Literal": "long_haul"}],
+          ["vehicle_type", {"Literal": "linehaul_van"}],
+          ["dispatch_priority", {"Literal": "planned"}],
+          ["eta_sla_bucket", {"Literal": "same_day"}],
+          ["requires_manual_review", {"Literal": false}]
+        ]
+      }
+    },
+    "terminal_standard_route": {
+      "id": "terminal_standard_route",
+      "name": "i18n:template.last-mile-routing.step.terminal-standard-route",
+      "type": "terminal",
+      "result": {
+        "code": "ROUTE_ASSIGNED",
+        "message": "i18n:template.last-mile-routing.msg.standard-route",
+        "output": [
+          ["route_profile", {"Literal": "standard_route"}],
+          ["vehicle_type", {"Literal": "cargo_van"}],
+          ["dispatch_priority", {"Literal": "normal"}],
+          ["eta_sla_bucket", {"Literal": "same_day"}],
+          ["requires_manual_review", {"Literal": false}]
+        ]
+      }
+    },
+    "terminal_manual_review": {
+      "id": "terminal_manual_review",
+      "name": "i18n:template.last-mile-routing.step.terminal-manual-review",
+      "type": "terminal",
+      "result": {
+        "code": "REVIEW_REQUIRED",
+        "message": "i18n:template.last-mile-routing.msg.manual-review",
+        "output": [
+          ["route_profile", {"Literal": "manual_review"}],
+          ["vehicle_type", {"Literal": "unassigned"}],
+          ["dispatch_priority", {"Literal": "manual"}],
+          ["eta_sla_bucket", {"Literal": "pending"}],
+          ["requires_manual_review", {"Literal": true}]
+        ]
+      }
+    }
+  }
+}

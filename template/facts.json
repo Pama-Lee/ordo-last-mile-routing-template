@@ -1,0 +1,123 @@
+[
+  {
+    "name": "order_id",
+    "data_type": "string",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 1,
+    "null_policy": "error",
+    "description": "i18n:template.last-mile-routing.fact.order-id.desc",
+    "owner": "dispatch-platform",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "distance_km",
+    "data_type": "number",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 5,
+    "null_policy": "error",
+    "description": "i18n:template.last-mile-routing.fact.distance-km.desc",
+    "owner": "routing-service",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "delivery_window_minutes",
+    "data_type": "number",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 1,
+    "null_policy": "error",
+    "description": "i18n:template.last-mile-routing.fact.delivery-window.desc",
+    "owner": "dispatch-platform",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "package_weight_kg",
+    "data_type": "number",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 1,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.package-weight.desc",
+    "owner": "warehouse-ops",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "cold_chain_required",
+    "data_type": "boolean",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 1,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.cold-chain.desc",
+    "owner": "warehouse-ops",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "hazmat",
+    "data_type": "boolean",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 1,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.hazmat.desc",
+    "owner": "compliance-team",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "traffic_level",
+    "data_type": "string",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 20,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.traffic-level.desc",
+    "owner": "routing-service",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "driver_shift_remaining_minutes",
+    "data_type": "number",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 5,
+    "null_policy": "error",
+    "description": "i18n:template.last-mile-routing.fact.shift-remaining.desc",
+    "owner": "driver-ops",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "vehicle_capacity_utilization",
+    "data_type": "number",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 5,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.capacity-utilization.desc",
+    "owner": "fleet-ops",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "zone_type",
+    "data_type": "string",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 2,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.zone-type.desc",
+    "owner": "routing-service",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "priority_tier",
+    "data_type": "string",
+    "source": "i18n:template.last-mile-routing.fact.source",
+    "latency_ms": 1,
+    "null_policy": "default",
+    "description": "i18n:template.last-mile-routing.fact.priority-tier.desc",
+    "owner": "dispatch-platform",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  }
+]

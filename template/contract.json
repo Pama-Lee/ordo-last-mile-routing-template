@@ -1,0 +1,102 @@
+{
+  "ruleset_name": "last_mile_routing",
+  "version_pattern": "1.x",
+  "owner": "dispatch-ops",
+  "sla_p99_ms": 20,
+  "input_fields": [
+    {
+      "name": "order_id",
+      "data_type": "string",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.in.order-id"
+    },
+    {
+      "name": "distance_km",
+      "data_type": "number",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.in.distance-km"
+    },
+    {
+      "name": "delivery_window_minutes",
+      "data_type": "number",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.in.delivery-window"
+    },
+    {
+      "name": "cold_chain_required",
+      "data_type": "boolean",
+      "required": false,
+      "description": "i18n:template.last-mile-routing.contract.in.cold-chain"
+    },
+    {
+      "name": "hazmat",
+      "data_type": "boolean",
+      "required": false,
+      "description": "i18n:template.last-mile-routing.contract.in.hazmat"
+    },
+    {
+      "name": "traffic_level",
+      "data_type": "string",
+      "required": false,
+      "description": "i18n:template.last-mile-routing.contract.in.traffic-level"
+    },
+    {
+      "name": "driver_shift_remaining_minutes",
+      "data_type": "number",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.in.shift-remaining"
+    },
+    {
+      "name": "vehicle_capacity_utilization",
+      "data_type": "number",
+      "required": false,
+      "description": "i18n:template.last-mile-routing.contract.in.capacity-utilization"
+    },
+    {
+      "name": "zone_type",
+      "data_type": "string",
+      "required": false,
+      "description": "i18n:template.last-mile-routing.contract.in.zone-type"
+    },
+    {
+      "name": "priority_tier",
+      "data_type": "string",
+      "required": false,
+      "description": "i18n:template.last-mile-routing.contract.in.priority-tier"
+    }
+  ],
+  "output_fields": [
+    {
+      "name": "route_profile",
+      "data_type": "string",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.out.route-profile"
+    },
+    {
+      "name": "vehicle_type",
+      "data_type": "string",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.out.vehicle-type"
+    },
+    {
+      "name": "dispatch_priority",
+      "data_type": "string",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.out.dispatch-priority"
+    },
+    {
+      "name": "eta_sla_bucket",
+      "data_type": "string",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.out.eta-sla-bucket"
+    },
+    {
+      "name": "requires_manual_review",
+      "data_type": "boolean",
+      "required": true,
+      "description": "i18n:template.last-mile-routing.contract.out.requires-manual-review"
+    }
+  ],
+  "notes": "i18n:template.last-mile-routing.contract.notes",
+  "updated_at": "2026-04-18T00:00:00Z"
+}

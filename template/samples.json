@@ -1,0 +1,70 @@
+[
+  {
+    "label": "i18n:template.last-mile-routing.sample.cold-chain",
+    "input": {
+      "order_id": "ord-1001",
+      "distance_km": 22,
+      "delivery_window_minutes": 90,
+      "package_weight_kg": 12,
+      "cold_chain_required": true,
+      "hazmat": false,
+      "traffic_level": "medium",
+      "driver_shift_remaining_minutes": 260,
+      "vehicle_capacity_utilization": 0.54,
+      "zone_type": "urban",
+      "priority_tier": "normal"
+    },
+    "expected_result": "i18n:template.last-mile-routing.sample.cold-chain.expected"
+  },
+  {
+    "label": "i18n:template.last-mile-routing.sample.urban-expedited",
+    "input": {
+      "order_id": "ord-1002",
+      "distance_km": 9,
+      "delivery_window_minutes": 60,
+      "package_weight_kg": 3,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "high",
+      "driver_shift_remaining_minutes": 180,
+      "vehicle_capacity_utilization": 0.48,
+      "zone_type": "urban",
+      "priority_tier": "urgent"
+    },
+    "expected_result": "i18n:template.last-mile-routing.sample.urban-expedited.expected"
+  },
+  {
+    "label": "i18n:template.last-mile-routing.sample.long-haul",
+    "input": {
+      "order_id": "ord-1003",
+      "distance_km": 126,
+      "delivery_window_minutes": 420,
+      "package_weight_kg": 18,
+      "cold_chain_required": false,
+      "hazmat": false,
+      "traffic_level": "low",
+      "driver_shift_remaining_minutes": 300,
+      "vehicle_capacity_utilization": 0.62,
+      "zone_type": "rural",
+      "priority_tier": "normal"
+    },
+    "expected_result": "i18n:template.last-mile-routing.sample.long-haul.expected"
+  },
+  {
+    "label": "i18n:template.last-mile-routing.sample.manual-review",
+    "input": {
+      "order_id": "ord-1004",
+      "distance_km": 18,
+      "delivery_window_minutes": 150,
+      "package_weight_kg": 8,
+      "cold_chain_required": false,
+      "hazmat": true,
+      "traffic_level": "medium",
+      "driver_shift_remaining_minutes": 210,
+      "vehicle_capacity_utilization": 0.58,
+      "zone_type": "urban",
+      "priority_tier": "normal"
+    },
+    "expected_result": "i18n:template.last-mile-routing.sample.manual-review.expected"
+  }
+]

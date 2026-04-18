@@ -1,0 +1,47 @@
+[
+  {
+    "name": "needs_manual_review",
+    "data_type": "boolean",
+    "expression": "hazmat == true || vehicle_capacity_utilization >= 0.92 || driver_shift_remaining_minutes < 45",
+    "dependencies": ["hazmat", "vehicle_capacity_utilization", "driver_shift_remaining_minutes"],
+    "description": "i18n:template.last-mile-routing.concept.needs-manual-review.desc",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "is_tight_window",
+    "data_type": "boolean",
+    "expression": "delivery_window_minutes <= 120",
+    "dependencies": ["delivery_window_minutes"],
+    "description": "i18n:template.last-mile-routing.concept.is-tight-window.desc",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "is_long_haul",
+    "data_type": "boolean",
+    "expression": "distance_km >= 80 || zone_type == \"rural\"",
+    "dependencies": ["distance_km", "zone_type"],
+    "description": "i18n:template.last-mile-routing.concept.is-long-haul.desc",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "needs_cold_chain_expedited",
+    "data_type": "boolean",
+    "expression": "cold_chain_required == true && delivery_window_minutes <= 180",
+    "dependencies": ["cold_chain_required", "delivery_window_minutes"],
+    "description": "i18n:template.last-mile-routing.concept.needs-cold-chain-expedited.desc",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  {
+    "name": "needs_urban_expedite",
+    "data_type": "boolean",
+    "expression": "zone_type == \"urban\" && traffic_level == \"high\" && priority_tier == \"urgent\"",
+    "dependencies": ["zone_type", "traffic_level", "priority_tier"],
+    "description": "i18n:template.last-mile-routing.concept.needs-urban-expedite.desc",
+    "created_at": "2026-04-18T00:00:00Z",
+    "updated_at": "2026-04-18T00:00:00Z"
+  }
+]

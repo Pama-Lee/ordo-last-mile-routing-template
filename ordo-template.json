@@ -1,0 +1,485 @@
+{
+  "id": "last-mile-routing",
+  "name": "Last-mile Routing",
+  "description": "Assign a delivery route profile for last-mile dispatch based on time window, distance, traffic, cold-chain requirements, fleet capacity, and driver shift constraints.",
+  "tags": [
+    "Logistics",
+    "Routing",
+    "Operations"
+  ],
+  "icon": "truck",
+  "difficulty": "intermediate",
+  "features": [
+    "Capacity pressure review",
+    "Cold-chain route selection",
+    "Manual review escalation"
+  ],
+  "facts": [
+    {
+      "name": "order_id",
+      "data_type": "string",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 1,
+      "null_policy": "error",
+      "description": "Unique order identifier used across dispatch and tracking systems.",
+      "owner": "dispatch-platform",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "distance_km",
+      "data_type": "number",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 5,
+      "null_policy": "error",
+      "description": "Estimated route distance in kilometers from depot to delivery destination.",
+      "owner": "routing-service",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "delivery_window_minutes",
+      "data_type": "number",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 1,
+      "null_policy": "error",
+      "description": "Remaining delivery promise window in minutes.",
+      "owner": "dispatch-platform",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "package_weight_kg",
+      "data_type": "number",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 1,
+      "null_policy": "default",
+      "description": "Package weight in kilograms for fleet fit checks.",
+      "owner": "warehouse-ops",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "cold_chain_required",
+      "data_type": "boolean",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 1,
+      "null_policy": "default",
+      "description": "Whether the order must stay in a temperature-controlled vehicle.",
+      "owner": "warehouse-ops",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "hazmat",
+      "data_type": "boolean",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 1,
+      "null_policy": "default",
+      "description": "Whether the order includes hazardous material requiring compliance handling.",
+      "owner": "compliance-team",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "traffic_level",
+      "data_type": "string",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 20,
+      "null_policy": "default",
+      "description": "Traffic severity on the planned corridor: low, medium, or high.",
+      "owner": "routing-service",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "driver_shift_remaining_minutes",
+      "data_type": "number",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 5,
+      "null_policy": "error",
+      "description": "Remaining legal driver shift time in minutes.",
+      "owner": "driver-ops",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "vehicle_capacity_utilization",
+      "data_type": "number",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 5,
+      "null_policy": "default",
+      "description": "Current planned capacity utilization of the assigned vehicle or route wave, 0.0 to 1.0.",
+      "owner": "fleet-ops",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "zone_type",
+      "data_type": "string",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 2,
+      "null_policy": "default",
+      "description": "Delivery service zone type, such as urban, suburban, or rural.",
+      "owner": "routing-service",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "priority_tier",
+      "data_type": "string",
+      "source": "Dispatch orchestration service",
+      "latency_ms": 1,
+      "null_policy": "default",
+      "description": "Operational priority tier, such as normal, priority, or urgent.",
+      "owner": "dispatch-platform",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    }
+  ],
+  "concepts": [
+    {
+      "name": "needs_manual_review",
+      "data_type": "boolean",
+      "expression": "hazmat == true || vehicle_capacity_utilization >= 0.92 || driver_shift_remaining_minutes < 45",
+      "dependencies": ["hazmat", "vehicle_capacity_utilization", "driver_shift_remaining_minutes"],
+      "description": "Escalates when hazmat, capacity pressure, or low remaining shift time make auto-dispatch unsafe.",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "is_tight_window",
+      "data_type": "boolean",
+      "expression": "delivery_window_minutes <= 120",
+      "dependencies": ["delivery_window_minutes"],
+      "description": "True when the customer promise window is 120 minutes or less.",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "is_long_haul",
+      "data_type": "boolean",
+      "expression": "distance_km >= 80 || zone_type == \"rural\"",
+      "dependencies": ["distance_km", "zone_type"],
+      "description": "True when the route is rural or distance is at least 80 km.",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "needs_cold_chain_expedited",
+      "data_type": "boolean",
+      "expression": "cold_chain_required == true && delivery_window_minutes <= 180",
+      "dependencies": ["cold_chain_required", "delivery_window_minutes"],
+      "description": "True when cold-chain shipments also have a narrow service window.",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    },
+    {
+      "name": "needs_urban_expedite",
+      "data_type": "boolean",
+      "expression": "zone_type == \"urban\" && traffic_level == \"high\" && priority_tier == \"urgent\"",
+      "dependencies": ["zone_type", "traffic_level", "priority_tier"],
+      "description": "True for urgent urban deliveries under high traffic pressure.",
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z"
+    }
+  ],
+  "ruleset": {
+    "config": {
+      "name": "last_mile_routing",
+      "version": "1.0.0",
+      "description": "Assign a delivery route profile for last-mile dispatch based on time window, distance, traffic, cold-chain requirements, fleet capacity, and driver shift constraints.",
+      "entry_step": "review_gate"
+    },
+    "steps": {
+      "review_gate": {
+        "id": "review_gate",
+        "name": "Review Gate",
+        "type": "decision",
+        "branches": [
+          {
+            "condition": "hazmat == true || vehicle_capacity_utilization >= 0.92 || driver_shift_remaining_minutes < 45",
+            "next_step": "terminal_manual_review"
+          }
+        ],
+        "default_next": "route_classification"
+      },
+      "route_classification": {
+        "id": "route_classification",
+        "name": "Classify Route",
+        "type": "decision",
+        "branches": [
+          {
+            "condition": "cold_chain_required == true && delivery_window_minutes <= 180",
+            "next_step": "terminal_cold_chain_expedited"
+          },
+          {
+            "condition": "zone_type == \"urban\" && traffic_level == \"high\" && priority_tier == \"urgent\"",
+            "next_step": "terminal_urban_expedited"
+          },
+          {
+            "condition": "distance_km >= 80 || zone_type == \"rural\"",
+            "next_step": "terminal_long_haul"
+          }
+        ],
+        "default_next": "terminal_standard_route"
+      },
+      "terminal_cold_chain_expedited": {
+        "id": "terminal_cold_chain_expedited",
+        "name": "Cold-chain Expedited Route",
+        "type": "terminal",
+        "result": {
+          "code": "ROUTE_ASSIGNED",
+          "message": "Dispatch via cold-chain expedited route.",
+          "output": [
+            ["route_profile", {"Literal": "cold_chain_expedited"}],
+            ["vehicle_type", {"Literal": "reefer_van"}],
+            ["dispatch_priority", {"Literal": "critical"}],
+            ["eta_sla_bucket", {"Literal": "under_3h"}],
+            ["requires_manual_review", {"Literal": false}]
+          ]
+        }
+      },
+      "terminal_urban_expedited": {
+        "id": "terminal_urban_expedited",
+        "name": "Urban Expedited Route",
+        "type": "terminal",
+        "result": {
+          "code": "ROUTE_ASSIGNED",
+          "message": "Dispatch via urban expedited route.",
+          "output": [
+            ["route_profile", {"Literal": "urban_expedited"}],
+            ["vehicle_type", {"Literal": "motorbike"}],
+            ["dispatch_priority", {"Literal": "high"}],
+            ["eta_sla_bucket", {"Literal": "under_2h"}],
+            ["requires_manual_review", {"Literal": false}]
+          ]
+        }
+      },
+      "terminal_long_haul": {
+        "id": "terminal_long_haul",
+        "name": "Long-haul Route",
+        "type": "terminal",
+        "result": {
+          "code": "ROUTE_ASSIGNED",
+          "message": "Dispatch via long-haul route.",
+          "output": [
+            ["route_profile", {"Literal": "long_haul"}],
+            ["vehicle_type", {"Literal": "linehaul_van"}],
+            ["dispatch_priority", {"Literal": "planned"}],
+            ["eta_sla_bucket", {"Literal": "same_day"}],
+            ["requires_manual_review", {"Literal": false}]
+          ]
+        }
+      },
+      "terminal_standard_route": {
+        "id": "terminal_standard_route",
+        "name": "Standard Route",
+        "type": "terminal",
+        "result": {
+          "code": "ROUTE_ASSIGNED",
+          "message": "Dispatch via standard same-day route.",
+          "output": [
+            ["route_profile", {"Literal": "standard_route"}],
+            ["vehicle_type", {"Literal": "cargo_van"}],
+            ["dispatch_priority", {"Literal": "normal"}],
+            ["eta_sla_bucket", {"Literal": "same_day"}],
+            ["requires_manual_review", {"Literal": false}]
+          ]
+        }
+      },
+      "terminal_manual_review": {
+        "id": "terminal_manual_review",
+        "name": "Manual Review Hold",
+        "type": "terminal",
+        "result": {
+          "code": "REVIEW_REQUIRED",
+          "message": "Dispatch requires manual review before route assignment.",
+          "output": [
+            ["route_profile", {"Literal": "manual_review"}],
+            ["vehicle_type", {"Literal": "unassigned"}],
+            ["dispatch_priority", {"Literal": "manual"}],
+            ["eta_sla_bucket", {"Literal": "pending"}],
+            ["requires_manual_review", {"Literal": true}]
+          ]
+        }
+      }
+    }
+  },
+  "samples": [
+    {
+      "label": "Cold-chain order with a tight delivery promise",
+      "input": {
+        "order_id": "ord-1001",
+        "distance_km": 22,
+        "delivery_window_minutes": 90,
+        "package_weight_kg": 12,
+        "cold_chain_required": true,
+        "hazmat": false,
+        "traffic_level": "medium",
+        "driver_shift_remaining_minutes": 260,
+        "vehicle_capacity_utilization": 0.54,
+        "zone_type": "urban",
+        "priority_tier": "normal"
+      },
+      "expected_result": "Expected: ROUTE_ASSIGNED with cold_chain_expedited / reefer_van."
+    },
+    {
+      "label": "Urgent urban order under heavy traffic",
+      "input": {
+        "order_id": "ord-1002",
+        "distance_km": 9,
+        "delivery_window_minutes": 60,
+        "package_weight_kg": 3,
+        "cold_chain_required": false,
+        "hazmat": false,
+        "traffic_level": "high",
+        "driver_shift_remaining_minutes": 180,
+        "vehicle_capacity_utilization": 0.48,
+        "zone_type": "urban",
+        "priority_tier": "urgent"
+      },
+      "expected_result": "Expected: ROUTE_ASSIGNED with urban_expedited / motorbike."
+    },
+    {
+      "label": "Rural delivery covering long distance",
+      "input": {
+        "order_id": "ord-1003",
+        "distance_km": 126,
+        "delivery_window_minutes": 420,
+        "package_weight_kg": 18,
+        "cold_chain_required": false,
+        "hazmat": false,
+        "traffic_level": "low",
+        "driver_shift_remaining_minutes": 300,
+        "vehicle_capacity_utilization": 0.62,
+        "zone_type": "rural",
+        "priority_tier": "normal"
+      },
+      "expected_result": "Expected: ROUTE_ASSIGNED with long_haul / linehaul_van."
+    },
+    {
+      "label": "Hazmat order requiring dispatch review",
+      "input": {
+        "order_id": "ord-1004",
+        "distance_km": 18,
+        "delivery_window_minutes": 150,
+        "package_weight_kg": 8,
+        "cold_chain_required": false,
+        "hazmat": true,
+        "traffic_level": "medium",
+        "driver_shift_remaining_minutes": 210,
+        "vehicle_capacity_utilization": 0.58,
+        "zone_type": "urban",
+        "priority_tier": "normal"
+      },
+      "expected_result": "Expected: REVIEW_REQUIRED with manual_review output."
+    }
+  ],
+  "contract": {
+    "ruleset_name": "last_mile_routing",
+    "version_pattern": "1.x",
+    "owner": "dispatch-ops",
+    "sla_p99_ms": 20,
+    "input_fields": [
+      {"name": "order_id", "data_type": "string", "required": true, "description": "Stable order identifier for traceability and downstream dispatch events."},
+      {"name": "distance_km", "data_type": "number", "required": true, "description": "Estimated route distance in kilometers. Must be non-negative."},
+      {"name": "delivery_window_minutes", "data_type": "number", "required": true, "description": "Remaining promised delivery window in minutes. Must be positive."},
+      {"name": "cold_chain_required", "data_type": "boolean", "required": false, "description": "Whether the shipment must remain temperature controlled."},
+      {"name": "hazmat", "data_type": "boolean", "required": false, "description": "Whether hazardous handling rules apply."},
+      {"name": "traffic_level", "data_type": "string", "required": false, "description": "Traffic severity string used by the routing policy."},
+      {"name": "driver_shift_remaining_minutes", "data_type": "number", "required": true, "description": "Remaining driver shift time in minutes. Required to prevent unsafe dispatch."},
+      {"name": "vehicle_capacity_utilization", "data_type": "number", "required": false, "description": "Planned fleet or wave capacity utilization, typically 0.0 to 1.0."},
+      {"name": "zone_type", "data_type": "string", "required": false, "description": "Service zone category that affects vehicle and route profile selection."},
+      {"name": "priority_tier", "data_type": "string", "required": false, "description": "Operational urgency tier used to accelerate urban dispatch when needed."}
+    ],
+    "output_fields": [
+      {"name": "route_profile", "data_type": "string", "required": true, "description": "Assigned route policy bucket."},
+      {"name": "vehicle_type", "data_type": "string", "required": true, "description": "Recommended vehicle profile for execution."},
+      {"name": "dispatch_priority", "data_type": "string", "required": true, "description": "Dispatch execution priority passed to downstream orchestration."},
+      {"name": "eta_sla_bucket", "data_type": "string", "required": true, "description": "SLA bucket the route planner should target."},
+      {"name": "requires_manual_review", "data_type": "boolean", "required": true, "description": "Whether the order must be reviewed manually before dispatch."}
+    ],
+    "notes": "Use this template to bootstrap dispatch routing governance. Hazmat, overloaded waves, and low remaining shift time are intentionally routed to manual review to avoid brittle auto-dispatch behavior.",
+    "updated_at": "2026-04-18T00:00:00Z"
+  },
+  "tests": [
+    {
+      "id": "tc-001",
+      "name": "Cold-chain expedited routing",
+      "description": "Cold-chain order with a short window should get reefer_van + cold_chain_expedited.",
+      "input": {"distance_km": 18, "delivery_window_minutes": 120, "cold_chain_required": true, "hazmat": false, "traffic_level": "medium", "driver_shift_remaining_minutes": 210, "vehicle_capacity_utilization": 0.42, "zone_type": "urban", "priority_tier": "normal"},
+      "expect": {"code": "ROUTE_ASSIGNED", "output": {"route_profile": "cold_chain_expedited", "vehicle_type": "reefer_van"}},
+      "tags": ["cold-chain", "expedite"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    },
+    {
+      "id": "tc-002",
+      "name": "Urban expedited routing",
+      "description": "Urgent urban delivery under high traffic should use the urban expedited profile.",
+      "input": {"distance_km": 7, "delivery_window_minutes": 60, "cold_chain_required": false, "hazmat": false, "traffic_level": "high", "driver_shift_remaining_minutes": 160, "vehicle_capacity_utilization": 0.51, "zone_type": "urban", "priority_tier": "urgent"},
+      "expect": {"code": "ROUTE_ASSIGNED", "output": {"route_profile": "urban_expedited", "vehicle_type": "motorbike"}},
+      "tags": ["urban", "urgent"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    },
+    {
+      "id": "tc-003",
+      "name": "Long-haul routing",
+      "description": "Distances above 80 km should be routed as long-haul when no manual review is required.",
+      "input": {"distance_km": 95, "delivery_window_minutes": 360, "cold_chain_required": false, "hazmat": false, "traffic_level": "low", "driver_shift_remaining_minutes": 260, "vehicle_capacity_utilization": 0.64, "zone_type": "suburban", "priority_tier": "normal"},
+      "expect": {"code": "ROUTE_ASSIGNED", "output": {"route_profile": "long_haul", "vehicle_type": "linehaul_van"}},
+      "tags": ["long-haul"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    },
+    {
+      "id": "tc-004",
+      "name": "Manual review for hazmat",
+      "description": "Hazardous material should bypass auto-dispatch.",
+      "input": {"distance_km": 20, "delivery_window_minutes": 240, "cold_chain_required": false, "hazmat": true, "traffic_level": "medium", "driver_shift_remaining_minutes": 180, "vehicle_capacity_utilization": 0.40, "zone_type": "urban", "priority_tier": "normal"},
+      "expect": {"code": "REVIEW_REQUIRED", "output": {"route_profile": "manual_review", "requires_manual_review": true}},
+      "tags": ["manual-review", "hazmat"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    },
+    {
+      "id": "tc-005",
+      "name": "Manual review for high capacity utilization",
+      "description": "Vehicle or wave utilization above 92% should escalate for dispatcher review.",
+      "input": {"distance_km": 15, "delivery_window_minutes": 180, "cold_chain_required": false, "hazmat": false, "traffic_level": "medium", "driver_shift_remaining_minutes": 180, "vehicle_capacity_utilization": 0.95, "zone_type": "urban", "priority_tier": "normal"},
+      "expect": {"code": "REVIEW_REQUIRED", "output": {"route_profile": "manual_review", "requires_manual_review": true}},
+      "tags": ["manual-review", "capacity"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    },
+    {
+      "id": "tc-006",
+      "name": "Manual review for low remaining shift time",
+      "description": "Drivers with less than 45 minutes remaining should not be auto-assigned.",
+      "input": {"distance_km": 14, "delivery_window_minutes": 100, "cold_chain_required": false, "hazmat": false, "traffic_level": "low", "driver_shift_remaining_minutes": 30, "vehicle_capacity_utilization": 0.30, "zone_type": "urban", "priority_tier": "normal"},
+      "expect": {"code": "REVIEW_REQUIRED", "output": {"route_profile": "manual_review", "requires_manual_review": true}},
+      "tags": ["manual-review", "driver-shift"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    },
+    {
+      "id": "tc-007",
+      "name": "Standard route assignment",
+      "description": "Normal suburban deliveries should stay on the standard route profile.",
+      "input": {"distance_km": 28, "delivery_window_minutes": 240, "cold_chain_required": false, "hazmat": false, "traffic_level": "medium", "driver_shift_remaining_minutes": 240, "vehicle_capacity_utilization": 0.44, "zone_type": "suburban", "priority_tier": "normal"},
+      "expect": {"code": "ROUTE_ASSIGNED", "output": {"route_profile": "standard_route", "vehicle_type": "cargo_van"}},
+      "tags": ["standard"],
+      "created_at": "2026-04-18T00:00:00Z",
+      "updated_at": "2026-04-18T00:00:00Z",
+      "created_by": "template"
+    }
+  ]
+}
